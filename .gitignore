@@ -1,0 +1,50 @@
+# Операционные системы
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Редакторы и IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Временные файлы
+*.tmp
+*.temp
+*.log
+*.cache
+
+# Файлы конфигурации локальной среды
+.env
+.env.local
+.env.*.local
+
+# Node modules (если будут использоваться в будущем)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Сборка (если будет использоваться)
+dist/
+build/
+*.min.js
+*.min.css
+
+# Резервные копии
+*.bak
+*.backup
+*~
+

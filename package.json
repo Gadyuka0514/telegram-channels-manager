@@ -1,0 +1,26 @@
+{
+  "name": "telegram-channels-manager",
+  "version": "1.0.0",
+  "description": "Веб-интерфейс для управления каналами Telegram с функцией добавления и удаления каналов через QR-код",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8080 -o",
+    "dev": "http-server -p 8080 -o -c-1",
+    "serve": "http-server -p 8080"
+  },
+  "keywords": [
+    "telegram",
+    "channels",
+    "qr-code",
+    "bootstrap",
+    "jquery"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "jquery": "^3.7.1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

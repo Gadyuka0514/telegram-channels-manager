@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Управление каналами Telegram</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Table CSS -->
+    <link
+      href="https://unpkg.com/bootstrap-table@1.22.0/dist/bootstrap-table.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container mt-4">
+      <header class="header mb-4">
+        <h1 class="display-5 mb-2">Управление каналами Telegram</h1>
+        <p class="lead text-muted">
+          Добавляйте и управляйте вашими каналами через QR-код
+        </p>
+      </header>
+
+      <main class="main-content">
+        <div class="search-bar mb-4">
+          <div class="search-input-wrapper">
+            <input
+              type="text"
+              id="channelSearch"
+              class="form-control search-input"
+              placeholder="Поиск по названию, №, дате добавления..."
+            />
+          </div>
+          <div class="action-buttons">
+            <button
+              class="btn btn-outline-secondary btn-lg"
+              id="exportChannelsBtn"
+              title="Экспорт каналов"
+            >
+              <span>💾</span> Экспорт
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-lg"
+              id="importChannelsBtn"
+              title="Импорт каналов"
+            >
+              <span>📥</span> Импорт
+            </button>
+            <input
+              type="file"
+              id="importFileInput"
+              accept=".json,application/json"
+              style="display: none"
+            />
+            <button class="btn btn-primary btn-lg" id="addChannelBtn">
+              <span class="btn-icon">+</span>
+              Добавить канал
+            </button>
+          </div>
+        </div>
+
+        <div class="channels-section">
+          <table id="channelsTable" class="table table-striped table-hover">
+            <thead>
+              <tr>
+                <th
+                  data-field="number"
+                  data-sortable="true"
+                  data-width="80"
+                  data-align="center"
+                >
+                  №
+                </th>
+                <th data-field="name" data-sortable="true">Название канала</th>
+                <th
+                  data-field="url"
+                  data-formatter="urlFormatter"
+                  data-sortable="true"
+                >
+                  Ссылка
+                </th>
+                <th
+                  data-field="addedAt"
+                  data-formatter="dateFormatter"
+                  data-sortable="true"
+                >
+                  Дата добавления
+                </th>
+                <th
+                  data-field="actions"
+                  data-formatter="actionsFormatter"
+                  data-align="center"
+                  data-width="120"
+                >
+                  Действия
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Модальное окно для добавления канала -->
+    <div
+      class="modal fade"
+      id="addChannelModal"
+      tabindex="-1"
+      aria-labelledby="addChannelModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addChannelModalLabel">
+              Добавить канал через QR-код
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="qr-channel-card">
+              <div class="qr-card-header">
+                <div class="channel-number">
+                  <span>Канал №<span id="channelNumber">1</span></span>
+                </div>
+                <div class="channel-status">Статус: отсканируйте QR</div>
+              </div>
+
+              <div class="qr-card-content">
+                <div class="qr-code-container">
+                  <img
+                    src="QR.png"
+                    alt="QR Code"
+                    class="qr-code-image"
+                    id="qrCodeImage"
+                  />
+                </div>
+
+                <div class="qr-instructions">
+                  <ol class="instruction-list">
+                    <li>Откройте Telegram</li>
+                    <li>Выберите связанные устройства</li>
+                    <li>Выберите добавить новое устройство</li>
+                    <li>Наведите камеру на QR-код</li>
+                  </ol>
+                </div>
+              </div>
+
+              <div
+                class="channel-name-section"
+                id="channelNameSection"
+                style="display: none"
+              >
+                <label for="channelName" class="form-label"
+                  >Название канала:</label
+                >
+                <input
+                  type="text"
+                  id="channelName"
+                  placeholder="Введите название канала"
+                  class="form-control"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div
+              id="errorMessage"
+              class="alert alert-danger"
+              role="alert"
+              style="display: none"
+            ></div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Отмена
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="saveChannelBtn"
+              disabled
+            >
+              Сохранить канал
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div
+      class="modal fade"
+      id="confirmDeleteModal"
+      tabindex="-1"
+      aria-labelledby="confirmDeleteModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmDeleteModalLabel">
+              Удалить канал
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-1">Вы уверены, что хотите удалить канал:</p>
+            <p class="fw-semibold" id="confirmDeleteChannelName">-</p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Отмена
+            </button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+              Удалить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно редактирования канала -->
+    <div
+      class="modal fade"
+      id="editChannelModal"
+      tabindex="-1"
+      aria-labelledby="editChannelModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editChannelModalLabel">
+              Редактировать канал
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div
+              id="editErrorMessage"
+              class="alert alert-danger py-2"
+              style="display: none"
+            ></div>
+            <div class="mb-3">
+              <label for="editChannelName" class="form-label">Название</label>
+              <input
+                type="text"
+                class="form-control"
+                id="editChannelName"
+                placeholder="Введите новое название канала"
+              />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Отмена
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="saveEditChannelBtn"
+            >
+              Сохранить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="node_modules/jquery/dist/jquery.min.js"></script>
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap Table JS -->
+    <script src="https://unpkg.com/bootstrap-table@1.22.0/dist/bootstrap-table.min.js"></script>
+    <!-- Bootstrap Table Locale (Russian) -->
+    <script src="https://unpkg.com/bootstrap-table@1.22.0/dist/locale/bootstrap-table-ru-RU.min.js"></script>
+    <!-- Библиотека для работы с QR-кодами -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <!-- Основной скрипт -->
+    <script src="script.js"></script>
+  </body>
+</html>
